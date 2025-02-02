@@ -1,0 +1,24 @@
+services:
+  grafana:
+    user: root
+    container_name: 'target-dashboardtabs-panel'
+
+    build:
+      context: .
+      args:
+        grafana_version: ${GRAFANA_VERSION:-9.2.5}
+        development: ${DEVELOPMENT:-false}
+        anonymous_auth_enabled: ${ANONYMOUS_AUTH_ENABLED:-true}
+    ports:
+      - 3001:3000/tcp
+    volumes:
+      - ../dist:/var/lib/grafana/plugins/target-dashboardtabs-panel
+      - ../provisioning:/etc/grafana/provisioning
+      - ..:/root/target-dashboardtabs-panel
+
+    environment:
+      NODE_ENV: development
+      GF_LOG_FILTERS: plugin.target-dashboardtabs-panel:debug
+      GF_LOG_LEVEL: debug
+      GF_DATAPROXY_LOGGING: 1
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: target-dashboardtabs-panel
