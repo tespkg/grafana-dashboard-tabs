@@ -2,14 +2,18 @@
     display: flex;
 }
 
+.dashboard-tabs {
+    display: flex;
+}
+
 .dashboard-tab-item {
+    display: flex;
     padding: 10px 15px;
     margin-right: 5px;
     text-decoration: none;
     border-radius: 5px;
     font-size: .9em;
     font-weight: bold;
-    color: #007bff;
 }
 
 .dashboard-tab-item.active {
