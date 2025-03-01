@@ -6,11 +6,12 @@ services:
     build:
       context: .
       args:
-        grafana_version: ${GRAFANA_VERSION:-9.2.5}
+        grafana_image: ${GRAFANA_IMAGE:-grafana-enterprise}
+        grafana_version: ${GRAFANA_VERSION:-11.5.2}
         development: ${DEVELOPMENT:-false}
         anonymous_auth_enabled: ${ANONYMOUS_AUTH_ENABLED:-true}
     ports:
-      - 3001:3000/tcp
+      - 3000:3000/tcp
     volumes:
       - ../dist:/var/lib/grafana/plugins/target-dashboardtabs-panel
       - ../provisioning:/etc/grafana/provisioning
