@@ -11,15 +11,14 @@ import ForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
 import path from 'path';
 import ReplaceInFileWebpackPlugin from 'replace-in-file-webpack-plugin';
 import TerserPlugin from 'terser-webpack-plugin';
-import {SubresourceIntegrityPlugin} from 'webpack-subresource-integrity';
-import {type Configuration, BannerPlugin} from 'webpack';
+import { SubresourceIntegrityPlugin } from 'webpack-subresource-integrity';
+import { type Configuration, BannerPlugin } from 'webpack';
 import LiveReloadPlugin from 'webpack-livereload-plugin';
 import VirtualModulesPlugin from 'webpack-virtual-modules';
 
-import {BuildModeWebpackPlugin} from './BuildModeWebpackPlugin';
-import {DIST_DIR, SOURCE_DIR} from './constants';
-import {getCPConfigVersion, getEntries, getPackageJson, getPluginJson, hasReadme, isWSL} from './utils';
-import {type} from "node:os";
+import { BuildModeWebpackPlugin } from './BuildModeWebpackPlugin';
+import { DIST_DIR, SOURCE_DIR } from './constants';
+import { getCPConfigVersion, getEntries, getPackageJson, getPluginJson, hasReadme, isWSL } from './utils';
 
 const pluginJson = getPluginJson();
 const cpVersion = getCPConfigVersion();
@@ -52,7 +51,7 @@ const config = async (env): Promise<Configuration> => {
 
     externals: [
       // Required for dynamic publicPath resolution
-      {'amd-module': 'module'},
+      { 'amd-module': 'module' },
       'lodash',
       'jquery',
       'moment',
@@ -72,12 +71,12 @@ const config = async (env): Promise<Configuration> => {
       'react-router-dom',
       'd3',
       'angular',
-      '@grafana/ui',
-      '@grafana/runtime',
-      '@grafana/data',
+      /^@grafana\/ui/i,
+      /^@grafana\/runtime/i,
+      /^@grafana\/data/i,
 
       // Mark legacy SDK imports as external if their name starts with the "grafana/" prefix
-      ({request}, callback) => {
+      ({ request }, callback) => {
         const prefix = 'grafana/';
         const hasPrefix = (request) => request.indexOf(prefix) === 0;
         const stripPrefix = (request) => request.substr(prefix.length);
@@ -160,15 +159,14 @@ const config = async (env): Promise<Configuration> => {
       minimize: Boolean(env.production),
       minimizer: [
         new TerserPlugin({
-          minify: undefined,
           terserOptions: {
             format: {
-              comments: (_, {type, value}) => type === 'comment2' && value.trim().startsWith('[create-plugin]'),
+              comments: (_, { type, value }) => type === 'comment2' && value.trim().startsWith('[create-plugin]'),
             },
             compress: {
               drop_console: ['log', 'info'],
             },
-          }
+          },
         }),
       ],
     },
@@ -201,18 +199,18 @@ const config = async (env): Promise<Configuration> => {
         patterns: [
           // If src/README.md exists use it; otherwise the root README
           // To `compiler.options.output`
-          {from: hasReadme() ? 'README.md' : '../README.md', to: '.', force: true},
-          {from: 'plugin.json', to: '.'},
-          {from: '../LICENSE', to: '.'},
-          {from: '../CHANGELOG.md', to: '.', force: true},
-          {from: '**/*.json', to: '.'},
-          {from: '**/*.svg', to: '.', noErrorOnMissing: true},
-          {from: '**/*.png', to: '.', noErrorOnMissing: true},
-          {from: '**/*.html', to: '.', noErrorOnMissing: true},
-          {from: 'img/**/*', to: '.', noErrorOnMissing: true},
-          {from: 'libs/**/*', to: '.', noErrorOnMissing: true},
-          {from: 'static/**/*', to: '.', noErrorOnMissing: true},
-          {from: '**/query_help.md', to: '.', noErrorOnMissing: true},
+          { from: hasReadme() ? 'README.md' : '../README.md', to: '.', force: true },
+          { from: 'plugin.json', to: '.' },
+          { from: '../LICENSE', to: '.' },
+          { from: '../CHANGELOG.md', to: '.', force: true },
+          { from: '**/*.json', to: '.' },
+          { from: '**/*.svg', to: '.', noErrorOnMissing: true },
+          { from: '**/*.png', to: '.', noErrorOnMissing: true },
+          { from: '**/*.html', to: '.', noErrorOnMissing: true },
+          { from: 'img/**/*', to: '.', noErrorOnMissing: true },
+          { from: 'libs/**/*', to: '.', noErrorOnMissing: true },
+          { from: 'static/**/*', to: '.', noErrorOnMissing: true },
+          { from: '**/query_help.md', to: '.', noErrorOnMissing: true },
         ],
       }),
       // Replace certain template-variables in the README and plugin.json
@@ -241,19 +239,19 @@ const config = async (env): Promise<Configuration> => {
       }),
       ...(env.development
         ? [
-          new LiveReloadPlugin(),
-          new ForkTsCheckerWebpackPlugin({
-            async: Boolean(env.development),
-            issue: {
-              include: [{file: '**/*.{ts,tsx}'}],
-            },
-            typescript: {configFile: path.join(process.cwd(), 'tsconfig.json')},
-          }),
-          new ESLintPlugin({
-            extensions: ['.ts', '.tsx'],
-            lintDirtyModulesOnly: Boolean(env.development), // don't lint on start, only lint changed files
-          }),
-        ]
+            new LiveReloadPlugin(),
+            new ForkTsCheckerWebpackPlugin({
+              async: Boolean(env.development),
+              issue: {
+                include: [{ file: '**/*.{ts,tsx}' }],
+              },
+              typescript: { configFile: path.join(process.cwd(), 'tsconfig.json') },
+            }),
+            new ESLintPlugin({
+              extensions: ['.ts', '.tsx'],
+              lintDirtyModulesOnly: Boolean(env.development), // don't lint on start, only lint changed files
+            }),
+          ]
         : []),
     ],
 
